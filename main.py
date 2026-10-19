@@ -1,5 +1,5 @@
 from GameBoard import GameBoard
-from units import Sniper, Bruiser, AssaultDrone
+from Units import Sniper, Bruiser, AssaultDrone
 
 if __name__ == "__main__":
     # Создаем поле 15x15 с лимитом в 10 объектов
@@ -11,9 +11,9 @@ if __name__ == "__main__":
     drone = AssaultDrone()
 
     # Размещаем их на поле
-    wasteland.add_object(sniper, 2, 2)
-    wasteland.add_object(mutant, 7, 7)
-    wasteland.add_object(drone, 10, 4)
+    wasteland.AddObject(sniper, 2, 2)
+    wasteland.AddObject(mutant, 7, 7)
+    wasteland.AddObject(drone, 10, 4)
 
     print("--- Игровое поле после размещения юнитов ---")
     wasteland.display()
