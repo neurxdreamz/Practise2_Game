@@ -1,4 +1,4 @@
-from board import GameBoard
+from GameBoard import GameBoard
 from units import Sniper, Bruiser, AssaultDrone
 
 if __name__ == "__main__":
