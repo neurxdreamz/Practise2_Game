@@ -13,6 +13,12 @@ class BaseUnit(ABC):
         self.x = -1
         self.y = -1
 
+    def take_damage(self, raw_damage: int):
+        effective_damage = max(1, raw_damage - (self.armor // 2))
+        self.health -= effective_damage
+        print(f"[Бой] {self.name} получает {effective_damage} урона (Броня поглотила {raw_damage - effective_damage}). Осталось HP: {self.health}")
+        return self.health <= 0
+
     @abstractmethod
     def move(self, new_x: int, new_y: int):
         pass
@@ -112,7 +118,7 @@ class AssaultDrone(Robot):
 
 class RepairBot(Robot):
     def __init__(self):
-        super().__init__(name="Дрон-ремонтник", symbol="B", health=60, armor=40, attack=10, move_range=3)
+        super().__init__(name="Дрон-ремонтник", symbol=" H", health=60, armor=40, attack=10, move_range=3)
 
     def move(self, new_x: int, new_y: int):
         self.x = new_x

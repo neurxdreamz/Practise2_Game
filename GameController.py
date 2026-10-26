@@ -46,7 +46,7 @@ class GameController:
         while self.is_running:
             print(f"\n================ ХОД {self.turn} ================")
             print("Обозначения: B - База | . - Асфальт | ^ - Руины | ~ - Радиация")
-            print("Предметы: + Улучшение оружия | * Мина | @ Аптечка | $ Тайник лома")
+            print("Предметы: + Улучшение оружия | * Мина | ♥ Аптечка | $ Тайник лома")
             self.board.display()
 
             print("\nГлавное меню:")
@@ -172,10 +172,14 @@ class GameController:
             return
 
         unit = self.base.units[idx]
+
         print(f"\nЮнит {unit.symbol} ({unit.name}) готов к приказу!")
         print("1 - Перемещение")
         print("2 - Использование способности")
-        print("3 - Оставить юнита в покое")
+        print("3 - Атаковать цель")
+        print("4 - Оставить юнита в покое")
+
+        cmd = input("Выбор действия: ").strip()
 
         cmd = input("Выбор действия: ").strip()
 
