@@ -1,16 +1,18 @@
 from Units import BaseUnit, Sniper, MachineGunner, Bruiser, Runner, AssaultDrone, RepairBot
 
+
 class Base:
-    def __init__(self, name: str, x: int, y: int, max_units: int = 5):
+    def __init__(self, name: str, x: int, y: int, max_units: int = 5, symbol: str = "B", health: int = 100):
         self.name = name
-        self.symbol = "B"
+        self.symbol = symbol
         self.x = x
         self.y = y
-        self.health = 500
-        self.max_health = 500
+        self.health = health
+        self.max_health = health
         self.max_units = max_units
-        self.units = []  
+        self.units = []
 
+        # Ресурсы базы
         self.raider_scrap = 30
         self.mutant_biomass = 30
         self.robot_parts = 30
@@ -51,18 +53,6 @@ class Base:
         return new_unit
 
     def on_unit_destroyed(self, unit: BaseUnit):
-        """Реакция базы на уничтожение юнита"""
         if unit in self.units:
             self.units.remove(unit)
             print(f"[База '{self.name}' ОПОВЕЩЕНИЕ] Потерян боец {unit.name}! Осталось войск: {len(self.units)}/{self.max_units}")
-
-    def show_status(self):
-        print(f"\n=== СОСТОЯНИЕ БАЗЫ: {self.name} ===")
-        print(f"Прочность Убежища: {self.health}/{self.max_health} HP")
-        print(f"Численность войска: {len(self.units)} / {self.max_units} ед.")
-        print(f"Ресурсы -> Припасы рейдеров: {self.raider_scrap} | Биомасса мутантов: {self.mutant_biomass} | Детали роботов: {self.robot_parts}")
-        if self.units:
-            print("Активные бойцы:")
-            for idx, u in enumerate(self.units, 1):
-                print(f"  {idx}. {u.name} [{u.symbol}] — HP: {u.health}/{u.max_health}, Броня: {u.armor}, Атака: {u.attack}, Коорд: ({u.x}, {u.y})")
-        print("==================================\n")
