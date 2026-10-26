@@ -21,6 +21,18 @@ class BaseUnit(ABC):
     def special_ability(self):
         pass
 
+    def __add__(self, item):
+        item.apply_effect(self)
+        return self
+
+    def __sub__(self, trap):
+        trap.apply_effect(self)
+        return self
+
+    def __mul__(self, cache):
+        cache.apply_effect(self)
+        return cache.scrap_amount
+
 
 class Raider(BaseUnit, ABC):
     pass
