@@ -1,63 +1,172 @@
-from Units import BaseUnit
 import copy
+import random
+from Units import BaseUnit
+from Terrain import ScorchedAsphalt, ConcreteRuins, RadioactivePuddle
+from NeutralObjects import NeutralObject, WeaponUpgrade, Medkit, Landmine, ScrapCache
+from Base import Base
+
 
 class GameBoard:
     def __init__(self, width: int, height: int, max_objects: int):
         self.width = width
         self.height = height
         self.max_objects = max_objects
-        self.objects = []
-        self.grid = [[' ' for _ in range(width)] for _ in range(height)]
-        self._generate_borders()
-        
-    def _generate_borders(self):
-        for y in range (self.height):
-            for x in range (self.width):
-                if x == 0 or x == self.width - 1 or y == 0 or y == self.height - 1:
-                    self.grid[y][x] = 'X'
-                    
-    def AddObject (self, obj: Baseunit, x: int, y:int) -> bool:
-        if (len(self.objects) > self.max_objects):
+        self.units = []
+        self.neutral_objects = []
+        self.bases = []
+
+      
+        self.terrain_grid = [[ScorchedAsphalt() for _ in range(width)] for _ in range(height)]
+        self._generate_terrain()
+
+    def _generate_terrain(self):
+        """Заполняет карту случайным ландшафтом (руины и радиация)"""
+        random.seed(42)  
+        for y in range(1, self.height - 1):
+            for x in range(1, self.width - 1):
+                chance = random.random()
+                if chance < 0.12:
+                    self.terrain_grid[y][x] = ConcreteRuins()
+                elif chance < 0.25:
+                    self.terrain_grid[y][x] = RadioactivePuddle()
+                else:
+                    self.terrain_grid[y][x] = ScorchedAsphalt()
+
+    def _is_inside(self, x: int, y: int) -> bool:
+        return 0 < x < self.width - 1 and 0 < y < self.height - 1
+
+    def get_unit_at(self, x: int, y: int) -> BaseUnit | None:
+        for u in self.units:
+            if u.x == x and u.y == y:
+                return u
+        return None
+
+    def get_neutral_at(self, x: int, y: int) -> NeutralObject | None:
+        for obj in self.neutral_objects:
+            if obj.x == x and obj.y == y and not obj.is_used:
+                return obj
+        return None
+
+    def get_base_at(self, x: int, y: int) -> Base | None:
+        for b in self.bases:
+            if b.x == x and b.y == y:
+                return b
+        return None
+
+    def add_base(self, base: Base) -> bool:
+        if not self._is_inside(base.x, base.y):
+            print("Ошибка: База должна быть внутри границ поля!")
+            return False
+        # Под базой всегда расчищаем асфальт
+        self.terrain_grid[base.y][base.x] = ScorchedAsphalt()
+        self.bases.append(base)
+        return True
+
+    def add_neutral_object(self, obj: NeutralObject, x: int, y: int) -> bool:
+        if not self._is_inside(x, y):
+            return False
+        self.terrain_grid[y][x] = ScorchedAsphalt()
+        obj.x, obj.y = x, y
+        self.neutral_objects.append(obj)
+        return True
+
+    def add_object(self, unit: BaseUnit, x: int, y: int) -> bool:
+        if len(self.units) >= self.max_objects:
             print("Ошибка: Превышен лимит объектов на поле!")
             return False
-            
-        if not (0 < x < self.width - 1 and 0 < y < self.height - 1):
-             print("Ошибка: Нельзя ставить объекты на границе или за ней!")
-             return False
-         
-        if self.grid[y][x] != ' ':
-            print(f"Ошибка: Клетка ({x}, {y}) уже занята!")
+
+        if not self._is_inside(x, y):
+            print("Ошибка: Нельзя ставить объекты на границу или за пределы поля!")
             return False
-        
-        obj.x = x
-        obj.y = y
-        self.objects.append(obj)
-        self.grid[y][x] = obj.symbol
+
+        if not self.terrain_grid[y][x].is_walkable:
+
+            self.terrain_grid[y][x] = ScorchedAsphalt()
+
+        if self.get_unit_at(x, y) is not None:
+            print(f"Ошибка: Клетка ({x}, {y}) уже занята другим юнитом!")
+            return False
+
+        unit.x = x
+        unit.y = y
+        self.units.append(unit)
         return True
-    
-    def RemoveObject (self, obj: Baseunit):
-        if obj in self.objects:
-            self.grid[obj.y][obj.x] = ' '
-            self.objects.remove(obj)
-            obj.x, obj.y = -1, -1
-            
+
+    def remove_object(self, unit: BaseUnit):
+        if unit in self.units:
+            self.units.remove(unit)
+            unit.x, unit.y = -1, -1
+
+            for base in self.bases:
+                if unit in base.units:
+                    base.on_unit_destroyed(unit)
+
     def move_unit(self, unit: BaseUnit, new_x: int, new_y: int) -> bool:
-        if unit not in self.objects:
+        if unit not in self.units:
             print("Этого юнита нет на поле!")
             return False
-        
-        if 0 < new_x < self.width - 1 and 0 < new_y < self.height - 1 and self.grid[new_y][new_x] == ' ':
-            self.grid[unit.y][unit.x] = ' '
-            unit.move(new_x, new_y)
-            self.grid[new_y][new_x] = unit.symbol
-            return True
-        else:
-            print(f"Перемещение в ({new_x}, {new_y}) невозможно!")
+
+        if not self._is_inside(new_x, new_y):
+            print("Нельзя выйти за границы карты!")
             return False
-        
+
+        target_terrain = self.terrain_grid[new_y][new_x]
+        if not target_terrain.is_walkable:
+            target_terrain.affect_unit(unit)
+            return False
+
+        if self.get_unit_at(new_x, new_y) is not None:
+            print(f"Клетка ({new_x}, {new_y}) занята другим бойцом!")
+            return False
+
+        # 1. Перемещаем юнита
+        unit.move(new_x, new_y)
+
+        # 2. Эффект ландшафта на новой клетке
+        target_terrain.affect_unit(unit)
+
+        # 3. Взаимодействие с нейтральным объектом через ПЕРЕГРУЗКУ ОПЕРАЦИЙ
+        neutral = self.get_neutral_at(new_x, new_y)
+        if neutral is not None:
+            if isinstance(neutral, (WeaponUpgrade, Medkit)):
+                unit = unit + neutral  # Перегрузка +
+            elif isinstance(neutral, Landmine):
+                unit = unit - neutral  # Перегрузка -
+            elif isinstance(neutral, ScrapCache):
+                scrap_gained = unit * neutral  # Перегрузка *
+                if self.bases:
+                    self.bases[0].raider_scrap += scrap_gained
+
+        if unit.health <= 0:
+            print(f"[ГИБЕЛЬ] {unit.name} погиб на клетке ({new_x}, {new_y})!")
+            self.remove_object(unit)
+
+        return True
+
     def copy_board(self):
         return copy.deepcopy(self)
 
     def display(self):
-        for row in self.grid:
-            print(" ".join(row))
+        for y in range(self.height):
+            row_symbols = []
+            for x in range(self.width):
+                # 1. Граница карты
+                if x == 0 or x == self.width - 1 or y == 0 or y == self.height - 1:
+                    row_symbols.append("X")
+                    continue
+
+                # 2. Приоритет отрисовки: Юнит -> База -> Нейтральный объект -> Ландшафт
+                unit = self.get_unit_at(x, y)
+                base = self.get_base_at(x, y)
+                neutral = self.get_neutral_at(x, y)
+
+                if unit is not None:
+                    row_symbols.append(unit.symbol)
+                elif base is not None:
+                    row_symbols.append(base.symbol)
+                elif neutral is not None:
+                    row_symbols.append(neutral.symbol)
+                else:
+                    row_symbols.append(self.terrain_grid[y][x].symbol)
+
+            print(" ".join(row_symbols))

@@ -1,28 +1,47 @@
 from GameBoard import GameBoard
-from Units import Sniper, Bruiser, AssaultDrone
+from Base import Base
+from NeutralObjects import WeaponUpgrade, Medkit, Landmine, ScrapCache
 
 if __name__ == "__main__":
-    # Создаем поле 15x15 с лимитом в 10 объектов
+    # 1. Создаем поле 15x15
     wasteland = GameBoard(width=15, height=15, max_objects=10)
 
-    # Создаем разных юнитов
-    sniper = Sniper()
-    mutant = Bruiser()
-    drone = AssaultDrone()
+    # 2. Размещаем Базу (Убежище) в координатах (1, 1)
+    shelter = Base(name="Убежище-13", x=1, y=1, max_units=5)
+    wasteland.add_base(shelter)
 
-    # Размещаем их на поле
-    wasteland.AddObject(sniper, 2, 2)
-    wasteland.AddObject(mutant, 7, 7)
-    wasteland.AddObject(drone, 10, 4)
+    # 3. Размещаем 4 типа нейтральных объектов на карте
+    wasteland.add_neutral_object(WeaponUpgrade(bonus_attack=20), x=3, y=2)  # '+' Модуль оружия
+    wasteland.add_neutral_object(Landmine(damage=35), x=4, y=2)             # '*' Мина
+    wasteland.add_neutral_object(Medkit(heal_amount=25), x=5, y=2)          # '@' Аптечка
+    wasteland.add_neutral_object(ScrapCache(scrap_amount=50), x=6, y=2)     # '$' Тайник с ломом
 
-    print("--- Игровое поле после размещения юнитов ---")
+    # 4. Нанимаем юнитов через Базу и ставим их на карту
+    print("--- Создание войск на Базе ---")
+    sniper = shelter.create_unit(1)       # 1 - Снайпер
+    bruiser = shelter.create_unit(3)      # 3 - Громила
+    drone = shelter.create_unit(5)        # 5 - Штурмовой дрон
+
+    wasteland.add_object(sniper, x=2, y=2)
+    wasteland.add_object(bruiser, x=2, y=5)
+    wasteland.add_object(drone, x=8, y=8)
+
+    shelter.show_status()
+
+    print("--- Карта Пустоши (Задача 2) ---")
+    print("Обозначения: B - База | . - Асфальт | ^ - Руины | ~ - Радиация")
+    print("Предметы: + Улучшение оружия | * Мина | @ Аптечка | $ Тайник лома\n")
     wasteland.display()
 
-    # Пробуем переместить снайпера
-    print("\n--- Ход Снайпера ---")
-    wasteland.move_unit(sniper, 3, 3)
+    # 5. Демонстрируем взаимодействие Снайпера с объектами (перегрузка операторов)
+    print("\n--- Снайпер идет по полосе препятствий ---")
+    wasteland.move_unit(sniper, 3, 2)  # Подбирает улучшение оружия (+)
+    wasteland.move_unit(sniper, 4, 2)  # Наступает на мину (-)
+    wasteland.move_unit(sniper, 5, 2)  # Лечится аптечкой (+)
+    wasteland.move_unit(sniper, 6, 2)  # Собирает тайник с ломом (*)
+
+    print("\n--- Карта после похода Снайпера ---")
     wasteland.display()
 
-    # Проверяем копирование поля
-    backup_board = wasteland.copy_board()
-    print(f"\nКопия поля успешно создана. Объектов в копии: {len(backup_board.objects)}")
+    # Проверяем обновленный статус базы и параметров Снайпера
+    shelter.show_status()
