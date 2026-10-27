@@ -147,23 +147,37 @@ class GameBoard:
         return copy.deepcopy(self)
 
     def display(self):
+        GREEN = "\033[92m"
+        RED = "\033[91m"
+        RESET = "\033[0m"
+
         for y in range(self.height):
             row_symbols = []
             for x in range(self.width):
-                # 1. Граница карты
                 if x == 0 or x == self.width - 1 or y == 0 or y == self.height - 1:
                     row_symbols.append("X")
                     continue
 
-                # 2. Приоритет отрисовки: Юнит -> База -> Нейтральный объект -> Ландшафт
                 unit = self.get_unit_at(x, y)
                 base = self.get_base_at(x, y)
                 neutral = self.get_neutral_at(x, y)
 
                 if unit is not None:
-                    row_symbols.append(unit.symbol)
+                    is_player_unit = False
+                    if self.bases and len(self.bases) > 0 and unit in self.bases[0].units:
+                        is_player_unit = True
+
+                    if is_player_unit:
+                        row_symbols.append(f"{GREEN}{unit.symbol}{RESET}")
+                    else:
+                        row_symbols.append(f"{RED}{unit.symbol}{RESET}")
+
                 elif base is not None:
-                    row_symbols.append(base.symbol)
+                    if self.bases and base == self.bases[0]:
+                        row_symbols.append(f"{GREEN}{base.symbol}{RESET}")
+                    else:
+                        row_symbols.append(f"{RED}{base.symbol}{RESET}")
+
                 elif neutral is not None:
                     row_symbols.append(neutral.symbol)
                 else:
