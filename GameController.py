@@ -77,10 +77,8 @@ class GameController:
             print("\nГлавное меню:")
             print("1 - Управление базой")
             print("2 - Управление юнитом")
-            print("3 - Загрузить игру")
-            print("4 - Сохранить игру")
-            print("5 - Пропустить / Закончить ход")
-            print("6 - Новая игра")
+            print("3 - Пропустить / Закончить ход")
+            print("4 - Новая игра")
             print("0 - Выход из игры")
 
             choice = input("Выбор: ").strip()
@@ -96,13 +94,9 @@ class GameController:
                     self.end_turn()
 
             elif choice == "3":
-                print("[Система] Функция загрузки будет подключена в Задаче 4 (JSON).")
-            elif choice == "4":
-                print("[Система] Функция сохранения будет подключена в Задаче 4 (JSON).")
-            elif choice == "5":
                 print("[Ход] Вы решили пропустить ход.")
                 self.end_turn()
-            elif choice == "6":
+            elif choice == "4":
                 print("\n--- Запуск новой игры! ---")
                 self.init_new_game()
             elif choice == "0":
