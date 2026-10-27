@@ -2,7 +2,7 @@ from Units import BaseUnit, Sniper, MachineGunner, Bruiser, Runner, AssaultDrone
 
 
 class Base:
-    def __init__(self, name: str, x: int, y: int, max_units: int = 5, symbol: str = "B"):
+    def __init__(self, name: str, x: int, y: int, max_units: int = 5, symbol: str = "B", health: int = 500):
         self.name = name
         self.symbol = symbol
         self.x = x

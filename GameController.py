@@ -19,26 +19,26 @@ class GameController:
         self.turn = 1
         self.board = GameBoard(width=15, height=15, max_objects=15)
 
-        # 1. База игрока (символ B, зеленая) в левом верхнем углу
-        self.base = Base(name="Убежище-13", x=1, y=1, max_units=6, symbol="B", health=500)
+        #База игрока 
+        self.base = Base(name="Убежище игрока", x=1, y=1, max_units=6, symbol="B", health=500)
         self.board.add_base(self.base)
 
-        # 2. Вражеская база (символ C, красная) в правом нижнем углу
-        self.enemy_base = Base(name="Аванпост Мутантов", x=13, y=13, max_units=6, symbol="C", health=500)
+        #Вражеская база
+        self.enemy_base = Base(name="Аванпост мутантов", x=13, y=13, max_units=6, symbol="C", health=500)
         self.board.add_base(self.enemy_base)
 
-        # Размещаем нейтральные объекты на карте
+        #Размещаем нейтралки
         self.board.add_neutral_object(WeaponUpgrade(bonus_attack=20), x=3, y=2)
         self.board.add_neutral_object(Landmine(damage=35), x=5, y=4)
         self.board.add_neutral_object(Medkit(heal_amount=25), x=6, y=2)
         self.board.add_neutral_object(ScrapCache(scrap_amount=40), x=4, y=6)
 
-        # Создаем стартового юнита игрока (Снайпер)
+        #Создаем стартового юнита игрока
         starter_unit = self.base.create_unit(1)
         if starter_unit:
             self.board.add_object(starter_unit, x=2, y=2)
 
-        # Создаем вражеских защитников от базы C
+        #Создаем вражеских защитников от базы C
         enemy_runner = self.enemy_base.create_unit(4)
         if enemy_runner:
             enemy_runner.name = "Бегун Аванпоста"
@@ -66,10 +66,12 @@ class GameController:
     def run(self):
         """Главный игровой цикл (1 активное действие = 1 ход)"""
         while self.is_running:
+
             print(f"\n================ ХОД {self.turn} (ВАШ ХОД: 1 действие) ================")
-            print(f"Ваша база [B]: {self.base.health} HP | Вражеская база [C]: {self.enemy_base.health} HP")
+            print(f"Ваша база [B]: {self.base.health} HP | Вражеская база [C]: {self.enemy_base.health} HP\n")
             print("Ландшафт: . Асфальт | ^ Руины | ~ Радиация")
-            print("Предметы: + Оружие | * Мина | @ Аптечка | $ Тайник лома")
+            print("Предметы: + Оружие | * Мина | @ Аптечка | $ Тайник лома\n")
+
             self.board.display()
 
             print("\nГлавное меню:")
@@ -112,7 +114,7 @@ class GameController:
     def base_menu(self) -> bool:
         """
         Меню управления базой.
-        Возвращает True, если было совершено активное действие (тратит ход).
+        Возвращает True, если было совершено активное действие (тратит ход)
         """
         print("\n--- УПРАВЛЕНИЕ БАЗОЙ ---")
         print("1 - Состояние базы (не тратит ход)")
@@ -132,12 +134,12 @@ class GameController:
             print(f"  Ресурсы на рейдеров (припасы): {self.base.raider_scrap}")
             print(f"  Ресурсы на мутантов (биомасса): {self.base.mutant_biomass}")
             print(f"  Ресурсы на роботов (детали): {self.base.robot_parts}")
-            return False  # Просмотр информации не тратит ход
+            return False
 
         elif action == "2":
             self.show_army_detailed()
-            return False  # Просмотр информации не тратит ход
-
+            return False
+        
         elif action == "3":
             total_res = self.base.raider_scrap + self.base.mutant_biomass + self.base.robot_parts
             print(f"\nОбщие ресурсы: {total_res}")
@@ -162,7 +164,7 @@ class GameController:
                     self.board.add_object(new_unit, spawn_pos[0], spawn_pos[1])
                     print(f"Юнит {new_unit.name} размещен на координатах {spawn_pos}!")
                     self.show_army_detailed()
-                    return True  # Успешное создание юнита тратит ход!
+                    return True
             return False
 
         elif action == "4":
@@ -170,12 +172,11 @@ class GameController:
             for u in self.base.units:
                 u.armor += 5
             print("Броня всех ваших активных юнитов увеличена на +5!")
-            return True  # Использование умения базы тратит ход!
+            return True
 
         return False
 
     def show_army_detailed(self):
-        """Подробная сводка по типам и видам войск игрока"""
         snipers = sum(1 for u in self.base.units if u.symbol == "S")
         gunners = sum(1 for u in self.base.units if u.symbol == "M")
         bruisers = sum(1 for u in self.base.units if u.symbol == "G")
@@ -185,9 +186,9 @@ class GameController:
 
         print(f"\nЧисленность вашего войска: {len(self.base.units)} единиц (Лимит: {self.base.max_units})")
         print("Из них:")
-        print(f"  Рейдеры: {snipers + gunners} :: Снайперы: {snipers} | Пулеметчики: {gunners}")
-        print(f"  Мутанты: {bruisers + runners} :: Громилы: {bruisers} | Бегуны: {runners}")
-        print(f"  Роботы:  {drones + bots} :: Штурмовые дроны: {drones} | Дроны-ремонтники: {bots}")
+        print(f"  Рейдеры: {snipers + gunners} | Снайперы: {snipers} | Пулеметчики: {gunners}")
+        print(f"  Мутанты: {bruisers + runners} | Громилы: {bruisers} | Бегуны: {runners}")
+        print(f"  Роботы:  {drones + bots} | Штурмовые дроны: {drones} | Дроны-ремонтники: {bots}")
 
     def unit_menu(self) -> bool:
         """
@@ -310,7 +311,7 @@ class GameController:
                 return False
 
             target_base.health -= attacker.attack
-            print(f"\n[ШТУРМ БАЗЫ] {attacker.name} наносит удар по базе '{target_base.name}' на ({tx}, {ty})!")
+            print(f"\n{attacker.name} наносит удар по базе '{target_base.name}' на ({tx}, {ty})!")
             print(f"Нанесено {attacker.attack} урона! Прочность базы врага: {max(0, target_base.health)}/{target_base.max_health} HP.")
 
             if target_base.health <= 0:
@@ -340,7 +341,7 @@ class GameController:
         damage = max(5, attacker.attack - mitigated)
         target_unit.health -= damage
 
-        print(f"\n[БОЙ] {attacker.name} атакует врага {target_unit.name} на ({tx}, {ty})!")
+        print(f"\n{attacker.name} атакует врага {target_unit.name} на ({tx}, {ty})!")
         print(f"Нанесено {damage} ед. урона (Броня поглотила {mitigated}). У цели осталось HP: {max(0, target_unit.health)}/{target_unit.max_health}")
 
         if target_unit.health <= 0:
@@ -351,7 +352,7 @@ class GameController:
 
     def enemy_turn(self):
         """Ход ИИ: ровно 1 действие за ход (либо спавн юнита, либо ход/атака одним бойцом)"""
-        print("\n>>> ХОД ПРОТИВНИКА (ИИ выбирает 1 действие) <<<")
+        print("\n--- ХОД ПРОТИВНИКА (ИИ выбирает 1 действие) ---")
 
         self.enemy_base.mutant_biomass += 5
         enemy_units_list = [u for u in self.board.units if u not in self.base.units]
@@ -365,11 +366,11 @@ class GameController:
                 new_enemy.name = "Патрульный Мутант"
                 self.enemy_base.units.append(new_enemy)
                 self.board.add_object(new_enemy, spawn_pos[0], spawn_pos[1])
-                print(f"[ИИ Действие] Вражеская база создала бойца '{new_enemy.name}' на координатах {spawn_pos}!")
+                print(f"Вражеская база создала бойца '{new_enemy.name}' на координатах {spawn_pos}!")
                 return
 
         if not enemy_units_list:
-            print("[ИИ Действие] У противника нет активных бойцов, база копит ресурсы.")
+            print("У противника нет активных бойцов, база копит ресурсы.")
             return
 
         # Вариант действия 2: ИИ выбирает одного активного юнита (ближайшего к целям игрока)
@@ -390,7 +391,6 @@ class GameController:
             damage = max(5, active_enemy.attack - (armor_val // 2))
             closest_target.health -= damage
 
-            print(f"[ИИ АТАКА] {active_enemy.name} на ({active_enemy.x}, {active_enemy.y}) атакует '{target_name}' на ({closest_target.x}, {closest_target.y})!")
             print(f"Нанесено {damage} ед. урона. У цели осталось HP: {max(0, closest_target.health)}")
 
             if closest_target in self.base.units and closest_target.health <= 0:
@@ -398,7 +398,7 @@ class GameController:
                 self.board.remove_object(closest_target)
             elif closest_target == self.base and self.base.health <= 0:
                 print("\n========================================================")
-                print(" ПОРАЖЕНИЕ! Ваша база 'Убежище-13' была разрушена врагами!")
+                print(" ПОРАЖЕНИЕ! Ваша база была разрушена врагами!")
                 print("========================================================")
                 self.is_running = False
         else:
@@ -417,12 +417,11 @@ class GameController:
                     and self.board.get_base_at(nx, ny) is None
                 ):
                     self.board.move_unit(active_enemy, nx, ny)
-                    print(f"[ИИ Движение] {active_enemy.name} переместился на ({nx}, {ny}).")
                     moved = True
                     break
 
             if not moved:
-                print(f"[ИИ Действие] {active_enemy.name} заблокирован препятствиями и пропускает ход.")
+                print(f"{active_enemy.name} заблокирован препятствиями и пропускает ход.")
 
     def end_turn(self):
         """Автоматическая передача хода ИИ после 1 действия игрока"""
