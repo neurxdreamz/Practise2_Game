@@ -20,11 +20,11 @@ class GameController:
         self.board = GameBoard(width=15, height=15, max_objects=15)
 
         # 1. База игрока (символ B, зеленая) в левом верхнем углу
-        self.base = Base(name="Убежище-13", x=1, y=1, max_units=6, symbol="B", health=100)
+        self.base = Base(name="Убежище-13", x=1, y=1, max_units=6, symbol="B", health=500)
         self.board.add_base(self.base)
 
         # 2. Вражеская база (символ C, красная) в правом нижнем углу
-        self.enemy_base = Base(name="Аванпост Мутантов", x=13, y=13, max_units=6, symbol="C", health=100)
+        self.enemy_base = Base(name="Аванпост Мутантов", x=13, y=13, max_units=6, symbol="C", health=500)
         self.board.add_base(self.enemy_base)
 
         # Размещаем нейтральные объекты на карте
