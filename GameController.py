@@ -3,6 +3,7 @@ from Base import Base
 from NeutralObjects import WeaponUpgrade, Medkit, Landmine, ScrapCache
 from Units import Sniper, MachineGunner, AssaultDrone, Runner
 from Terrain import RadioactivePuddle
+from SaveManager import SaveManager
 
 
 class GameController:
@@ -77,8 +78,10 @@ class GameController:
             print("\nГлавное меню:")
             print("1 - Управление базой")
             print("2 - Управление юнитом")
-            print("3 - Пропустить / Закончить ход")
-            print("4 - Новая игра")
+            print("3 - Загрузить игру")
+            print("4 - Сохранить игру")
+            print("5 - Пропустить / Закончить ход")
+            print("6 - Новая игра")
             print("0 - Выход из игры")
 
             choice = input("Выбор: ").strip()
@@ -94,11 +97,19 @@ class GameController:
                     self.end_turn()
 
             elif choice == "3":
+                SaveManager.load_game(self)
+
+            elif choice == "4":
+                SaveManager.save_game(self)
+
+            elif choice == "5":
                 print("[Ход] Вы решили пропустить ход.")
                 self.end_turn()
-            elif choice == "4":
+
+            elif choice == "6":
                 print("\n--- Запуск новой игры! ---")
                 self.init_new_game()
+
             elif choice == "0":
                 print("Выход из игры...")
                 self.is_running = False
